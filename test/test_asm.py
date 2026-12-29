@@ -26,7 +26,14 @@ def test_aliases_defines_and_sync():
     assert assemble(".pin TX uo3\n.equ N 4\nset.s TX\nldi r1, N*2", {"N": 5}) == [0x1A88, 0x820A]
 
 
+@pytest.mark.parametrize("a,b,want", [(0, 0, [4]), (0, 1, [4]), (1, 0, [1, 3]), (1, 1, [1, 2])])
+def test_conditionals_nest(a, b, want):
+    src = ".if A\nldi r0, 1\n.if B\nldi r0, 2\n.else\nldi r0, 3\n.endif\n.else\nldi r0, 4\n.endif"
+    assert [w & 255 for w in assemble(src, {"A": a, "B": b})] == want
+
+
 @pytest.mark.parametrize("src", [
+    ".if 1", ".endif", ".else", ".if 1\n.else\n.else\n.endif",
     "set uio0, uio5", "ldi r0, 256", "foo", "jmp nowhere", "ldi r4, 1", "x: nop\nx: nop",
     "out uio0, r0, od, diff", ".equ A 1/0", "nop.x", "push", "in r0, uio0, lsb", ".pin A r0",
     "\n".join(["nop"] * 129)])

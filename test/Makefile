@@ -46,10 +46,10 @@ VERILOG_SOURCES += $(PWD)/tb.v
 TOPLEVEL = tb
 
 # List test modules to run, separated by commas and without the .py suffix:
-COCOTB_TEST_MODULES = test
+COCOTB_TEST_MODULES ?= test,test_uart,test_spi
 # The lockstep test looks inside the engine, which a netlist does not allow
 ifneq ($(GATES),yes)
-COCOTB_TEST_MODULES := test,test_lockstep
+COCOTB_TEST_MODULES := $(COCOTB_TEST_MODULES),test_lockstep
 endif
 
 # include cocotb's make rules to take care of the simulator setup

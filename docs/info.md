@@ -6,7 +6,7 @@ Every instruction takes one clock cycle, and any instruction can be told to exec
 
 The architecture, instruction set, assembler and host port are described in [isa.md](https://github.com/a1lk0r/protocol-emulator-asic/blob/main/docs/isa.md).
 
-**Status:** the engine, assembler and host port work in simulation, with square wave and UART transmit programs. More protocols are to follow.
+**Status:** UART transmit and receive and an SPI controller (modes 0-3) work in simulation. I2C is next.
 
 ## How to test
 
@@ -16,6 +16,8 @@ In simulation, run `make -B` in `test/`. On the chip, with a 50 MHz clock:
 2. Assemble a program: `python tools/peasm.py programs/uart_tx.pasm -o uart_tx.hex`.
 3. Load it, set the pin mask to 1 and start the engine as described in isa.md.
 4. Write bytes to the FIFO. They appear on `uio[0]` as 115200 baud, 8N1.
+
+The README lists the other programs and their pins.
 
 ## External hardware
 

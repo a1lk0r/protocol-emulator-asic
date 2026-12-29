@@ -9,6 +9,23 @@ An open-source ASIC that implements serial protocols in firmware, for IHP 130 nm
 - `tools/peasm.py`: assembler. `programs/`: example programs.
 - `src/`: RTL. `test/`: tests.
 
+## Programs
+
+Options are constants, set with `-D NAME=value` when assembling. Limits are for any clock frequency.
+
+| Program | Pins | Options | Limit |
+|---|---|---|---|
+| `uart_tx.pasm` | TX `uio0` | `BAUD`, `PARITY` (0 none, 1 odd, 2 even) | 3 clocks per bit |
+| `uart_rx.pasm` | RX `ui3` | `BAUD`, `PARITY`, `STATUS` (1 reports errors with every byte) | 20 clocks per bit |
+| `spi_controller.pasm` | CS `uio0`, MOSI `uio1`, MISO `uio2`, SCK `uio3` | `MODE` (0-3), `LSB`, `HALF` (clocks per half SCK period) | `HALF` 3, so SCK = clk / 6 |
+| `square.pasm` | `uio0` | `HALF` | 3 clocks per half period |
+
+For example, SPI mode 3 at 1 MHz from a 50 MHz clock:
+
+```sh
+python tools/peasm.py programs/spi_controller.pasm -D MODE=3 -D HALF=25 -o spi.hex
+```
+
 ## Run the tests
 
 Needs Icarus Verilog and `pip install -r test/requirements.txt`.

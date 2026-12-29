@@ -178,9 +178,24 @@ class Assembler:
         """Return a list of (address, words, line number, source)."""
         lines, aliases = [], {}
         self.names = {"CLK": 50_000_000, **self.defines}
+        conds = []                  # one [active, enclosing block active] per open .if
         for no, raw in enumerate(text.splitlines(), 1):
             src = raw.split(";")[0].strip()
             try:
+                if m := re.fullmatch(r"\.if\s+(.+)", src):
+                    outer = all(c[0] for c in conds)
+                    conds.append([outer and evaluate(m[1], self.names) != 0, outer])
+                    continue
+                if src in (".else", ".endif"):
+                    if not conds or src == ".else" and len(conds[-1]) == 3:
+                        raise AsmError(f"'{src}' without .if")
+                    if src == ".else":
+                        conds[-1] = [conds[-1][1] and not conds[-1][0], conds[-1][1], "else"]
+                    else:
+                        conds.pop()
+                    continue
+                if not all(c[0] for c in conds):
+                    continue
                 if m := re.fullmatch(r"\.equ\s+(\w+)\s*[, ]\s*(.+)", src):
                     if m[1] not in self.defines:
                         self.names[m[1]] = evaluate(m[2], self.names)
@@ -199,6 +214,8 @@ class Assembler:
             if src:
                 lines.append((no, "op", src, raw.strip()))
 
+        if conds:
+            raise AsmError(".if without .endif")
         labels = {}
         for no, kind, body, _ in lines:
             if kind == "label":

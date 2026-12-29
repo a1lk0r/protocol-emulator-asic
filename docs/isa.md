@@ -98,6 +98,7 @@ Details:
 - `.equ NAME expr` defines a constant. `-D NAME=value` on the command line overrides it.
   `CLK` is predefined as 50000000.
 - `.pin NAME uio0` and `.reg NAME r0` define aliases.
+- `.if expr`, `.else`, `.endif` choose source lines; any value but 0 is true. They can be nested.
 - `set`, `clr`, `drv`, `rel` take one to four pins of the same group and assemble to `pins`/`dirs`.
 - `li rd, n` loads a 16-bit value in one or two instructions.
 - `delay rd, n` takes exactly n cycles (n from 2) and destroys rd.
