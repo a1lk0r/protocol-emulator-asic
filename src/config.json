@@ -27,6 +27,10 @@
   "RUN_LINTER": 1,
   "LINTER_INCLUDE_PDK_MODELS": 1,
 
+  "//": "Magic DRC took 45 of the 53 minutes of an 8x4 build. The Tiny Tapeout precheck runs the",
+  "//": "full KLayout DRC deck on the final GDS instead. Set this to 1 for an extra check.",
+  "RUN_MAGIC_DRC": 0,
+
   "//": "If you need a custom clock configuration, read the following documentation first:",
   "//": "https://tinytapeout.com/faq/#how-can-i-map-an-additional-external-clock-to-one-of-the-gpios",
   "CLOCK_PORT": "clk",
