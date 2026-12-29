@@ -16,6 +16,7 @@ module pe_engine #(
     input  wire          run,         // 0 holds the engine in its initial state
     // instruction memory (synchronous read)
     output wire [AW-1:0] fetch_addr,
+    output wire          fetch_en,    // 0 keeps the current instruction
     input  wire [15:0]   ir,
     // pins: 0-7 bidirectional, 8-15 dedicated
     input  wire [15:0]   pins,        // already synchronised
@@ -101,16 +102,15 @@ module pe_engine #(
       default: taken = 1'b1;  // CALL, RET
     endcase
   end
-  reg [AW-1:0] npc;
-  always @(*) begin
-    npc = pc;
-    if (done) begin
-      npc = pc_inc;
-      if (op == OP_JMP & taken) npc = (ir[10:8] == 3'd7) ? link : ir[AW-1:0];
-      if (op == OP_DJNZ & rd_dec != 16'd0) npc = ir[AW-1:0];
-    end
-  end
-  assign fetch_addr = npc;
+  // The fetch address is the slowest path in the chip: it ends in a 128-way read. It therefore
+  // assumes that the instruction completes; on a stall, fetch_en keeps ir and pc instead.
+  // For DJNZ, "is this register 1" is worked out per register before rd selects one.
+  wire [3:0] is_one = {r[3] == 16'd1, r[2] == 16'd1, r[1] == 16'd1, r[0] == 16'd1};
+  wire jump = (op == OP_JMP & taken) | (op == OP_DJNZ & ~is_one[rd]);
+  wire ret  = ir[13] == 1'b0 & ir[10:8] == 3'd7;    // OP_JMP rather than OP_DJNZ
+  wire [AW-1:0] npc = ~jump ? pc_inc : ret ? link : ir[AW-1:0];
+  assign fetch_addr = active ? npc : {AW{1'b0}};
+  assign fetch_en   = done | ~active;
 
   // ---- FIFO handshakes ----
   assign rx_pop  = done & op == OP_FIFO & ~is_push & rx_valid;
@@ -155,7 +155,7 @@ module pe_engine #(
     end else begin
       active    <= 1'b1;
       pins_prev <= pins;
-      pc        <= npc;
+      if (done) pc <= npc;
 
       if (tick) timer <= period;
       else if (timer != 16'd0) timer <= timer - 16'd1;

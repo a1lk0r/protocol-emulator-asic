@@ -90,6 +90,7 @@ module tt_um_a1lk0r_protocol_emulator #(
       wire       flush = wr_reg & h_addr == 8'd0 & h_wdata[1];
 
       wire [AW-1:0] fetch_addr, pc;
+      wire          fetch_en;
       wire [15:0]   ir, p_out, p_oe;
       wire          halted, illegal, late;
       wire          rx_valid, rx_ready, rx_pop, tx_valid, tx_ready, tx_push;
@@ -112,6 +113,7 @@ module tt_um_a1lk0r_protocol_emulator #(
           .clk(clk),
           .we(wr_sel & h_space == SP_IMEM & ~run),
           .waddr(h_addr[AW-1:0]), .wdata(h_wdata),
+          .re(fetch_en),
           .raddr(run ? fetch_addr : h_addr[AW-1:0]), .rdata(ir)
       );
 
@@ -128,7 +130,7 @@ module tt_um_a1lk0r_protocol_emulator #(
 
       pe_engine #(.AW(AW)) core (
           .clk(clk), .rst_n(rst_i), .run(run),
-          .fetch_addr(fetch_addr), .ir(ir),
+          .fetch_addr(fetch_addr), .fetch_en(fetch_en), .ir(ir),
           .pins(pins_s), .pin_out(p_out), .pin_oe(p_oe),
           .rx_valid(rx_valid), .rx_data(rx_data), .rx_pop(rx_pop),
           .tx_ready(tx_ready), .tx_data(tx_din), .tx_push(tx_push),

@@ -13,13 +13,14 @@ module pe_imem #(
     input  wire          we,
     input  wire [AW-1:0] waddr,
     input  wire [15:0]   wdata,
+    input  wire          re,
     input  wire [AW-1:0] raddr,
     output reg  [15:0]   rdata
 );
   reg [15:0] mem [0:(1<<AW)-1];
   always @(posedge clk) begin
     if (we) mem[waddr] <= wdata;
-    rdata <= mem[raddr];
+    if (re) rdata <= mem[raddr];
   end
 endmodule
 
