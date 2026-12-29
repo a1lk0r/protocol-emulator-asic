@@ -4,7 +4,7 @@
 /* This testbench just instantiates the module and makes some convenient wires
    that can be driven / tested by the cocotb test.py.
 */
-module tb ();
+module tb #(parameter ENGINES = 1) ();
 
   // Dump the signals to a FST file. You can view it with gtkwave or surfer.
   initial begin
@@ -24,7 +24,11 @@ module tb ();
   wire [7:0] uio_oe;
 
   // Design under test:
+`ifdef GL_TEST
   tt_um_a1lk0r_protocol_emulator user_project (
+`else
+  tt_um_a1lk0r_protocol_emulator #(.ENGINES(ENGINES)) user_project (
+`endif
       .ui_in  (ui_in),    // Dedicated inputs
       .uo_out (uo_out),   // Dedicated outputs
       .uio_in (uio_in),   // IOs: Input path

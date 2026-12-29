@@ -6,12 +6,15 @@ SIM ?= icarus
 FST ?= -fst # Use more efficient FST format
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(PWD)/../src
-PROJECT_SOURCES = project.v
+PROJECT_SOURCES = project.v pe_engine.v pe_mem.v pe_host.v
+# Number of engines to simulate (RTL only)
+ENGINES ?= 1
 
 ifneq ($(GATES),yes)
 
 # RTL simulation:
-SIM_BUILD				= sim_build/rtl
+SIM_BUILD				= sim_build/rtl$(ENGINES)
+COMPILE_ARGS    += -Ptb.ENGINES=$(ENGINES)
 VERILOG_SOURCES += $(addprefix $(SRC_DIR)/,$(PROJECT_SOURCES))
 
 else
@@ -44,6 +47,10 @@ TOPLEVEL = tb
 
 # List test modules to run, separated by commas and without the .py suffix:
 COCOTB_TEST_MODULES = test
+# The lockstep test looks inside the engine, which a netlist does not allow
+ifneq ($(GATES),yes)
+COCOTB_TEST_MODULES := test,test_lockstep
+endif
 
 # include cocotb's make rules to take care of the simulator setup
 include $(shell cocotb-config --makefiles)/Makefile.sim
