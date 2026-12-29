@@ -44,6 +44,55 @@ python tools/peasm.py programs/spi_controller.pasm -D MODE=3 -D HALF=25 -o spi.h
 
 Each source file starts with the bytes the host sends and receives. The I2C controller takes small commands (START, STOP, transfer a byte), so a host can build any transaction, and it waits for targets that stretch the clock. The SWD host runs a whole transaction per request byte. The I2C controller does not arbitrate between controllers, and the SWD host does not support overrun detection.
 
+## Add your own protocol
+
+No Verilog is involved: write a program, simulate it, load it. As an example, here is a one-wire format like that of WS2812 LEDs. A bit is a high pulse, 0.4 µs long for a 0 and 0.8 µs for a 1. Save this as `programs/led.pasm`:
+
+```
+.pin LED uio0
+        drv    LED
+        li     r2, CLK / 2500000  ; a tick every 0.4 us
+        period r2
+next:   pull   r0, hi             ; wait for a byte from the host
+        ldi    r1, 8
+        start
+bits:   set.s  LED                ; first third: always high
+        out.s  LED, r0, msb       ; second third: the data bit
+        clr.s  LED                ; last third: always low
+        djnz   r1, bits
+        jmp    next
+```
+
+**Simulate it.** Save this as `test/test_led.py`, then run `make -B COCOTB_TEST_MODULES=test_led` in `test/`:
+
+```python
+import cocotb
+from pe_host import program
+from test import pin_edges, setup
+
+@cocotb.test()
+async def test_led(dut):
+    host = await setup(dut)
+    await host.load(program("led.pasm"), mask=1)    # the engine may drive uio0 only
+    await host.start()
+    edges = cocotb.start_soon(pin_edges(dut, 0, 16))
+    await host.send([0xA5])
+    e = await edges
+    assert [b - a for a, b in zip(e[::2], e[1::2])] == [40, 20, 40, 20, 20, 40, 20, 40]  # clocks at 50 MHz
+```
+
+**Load it on the chip.** Run `python tools/peasm.py programs/led.pasm -o led.hex`, then send these SPI frames (hex, one CS pulse each):
+
+| Frame | Meaning |
+|---|---|
+| `80 00 02` | stop engine 0 and empty its FIFOs |
+| `90 00` and the words of `led.hex`, high byte first | load the program |
+| `80 02 01 00` | allow the engine to drive `uio0` only |
+| `80 00 01` | run |
+| `A0 00 A5` | send the byte A5 to the program |
+
+[docs/isa.md](docs/isa.md) describes every instruction and the host port, and [`test/pe_host.py`](test/pe_host.py) is a complete host.
+
 ## Run the tests
 
 Needs Icarus Verilog and `pip install -r test/requirements.txt`.
@@ -56,4 +105,4 @@ make -B                  # the chip
 
 ## License
 
-Apache 2.0, see [LICENSE](LICENSE).
+Everything in this repository, including the hardware design, programs, tools, tests and documentation, is licensed under Apache 2.0. See [LICENSE](LICENSE).
