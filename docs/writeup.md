@@ -122,8 +122,8 @@ The design uses the Tiny Tapeout flow for IHP CMOS5L with flip-flop instruction 
 | Setup slack, typical corner | 7.91 ns | 11.84 ns | 10.93 ns |
 | Hold slack, worst corner | 0.09 ns | 0.09 ns | 0.10 ns |
 | Routing DRC, LVS and antenna errors | 0 | 0 | 0 |
-| Tiny Tapeout precheck | pass | pass | TODO(author): fill in |
-| Gate-level tests | pass | pass | TODO(author): fill in |
+| Tiny Tapeout precheck | pass | pass | pass |
+| Gate-level tests | pass | pass | pass, SWD included |
 
 The first version barely met timing. Its slowest path decided whether the current instruction had to
 stall, used that to pick the next address, and then drove that address across a 128-word memory, all in one
