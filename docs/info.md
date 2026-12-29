@@ -6,7 +6,7 @@ Every instruction takes one clock cycle, and any instruction can be told to exec
 
 The architecture, instruction set, assembler and host port are described in [isa.md](https://github.com/a1lk0r/protocol-emulator-asic/blob/main/docs/isa.md).
 
-**Status:** UART transmit and receive, an SPI controller (modes 0-3), an I2C controller (100 kHz to 1 MHz) and an SWD host work in simulation. The SWD program was added after the hardware was finished, without changing it.
+**Status:** UART transmit and receive, an SPI controller (modes 0-3), an I2C controller (100 kHz to 1 MHz) and an SWD host work in simulation. The SWD program needed no hardware change.
 
 ## How to test
 

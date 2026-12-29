@@ -4,7 +4,7 @@
 
 The model follows the ARM Debug Interface specification (ADIv5): it wakes up in JTAG mode,
 answers only after the switch sequence, a line reset and an ID read, and has a memory
-access port with posted reads. SWD was chosen after the chip was designed.
+access port with posted reads. The hardware has nothing specific to SWD.
 """
 import random
 

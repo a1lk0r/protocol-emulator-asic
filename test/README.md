@@ -1,47 +1,25 @@
-# Sample testbench for a Tiny Tapeout project
+# Tests
 
-This is a sample testbench for a Tiny Tapeout project. It uses [cocotb](https://docs.cocotb.org/en/stable/) to drive the DUT and check the outputs.
-See below to get started or for more information, check the [website](https://tinytapeout.com/hdl/testing/).
-
-## Setting up
-
-1. Edit [Makefile](Makefile) and modify `PROJECT_SOURCES` to point to your Verilog files.
-2. Edit [tb.v](tb.v) and replace `tt_um_example` with your module name.
-
-## How to run
-
-To run the RTL simulation:
+Simulation uses [cocotb](https://docs.cocotb.org/) and Icarus Verilog. Install the Python packages with
+`pip install -r requirements.txt`.
 
 ```sh
-make -B
+pytest test_asm.py                          # assembler
+make -B                                     # everything, two engines
+make -B ENGINES=1                           # one engine
+make -B COCOTB_TEST_MODULES=test_swd        # one file
+make -B LOCKSTEP_SEED=2                     # other random programs
 ```
 
-To run gatelevel simulation, first harden your project and copy `../runs/wokwi/results/final/verilog/gl/{your_module_name}.v` to `gate_level_netlist.v`.
+| File | Contents |
+|---|---|
+| `test.py` | Engine and host port, through the pins only |
+| `test_uart.py`, `test_spi.py`, `test_i2c.py`, `test_swd.py` | Each program against an independent model of the other device |
+| `test_lockstep.py`, `model.py` | Random programs, compared with a reference model on every cycle |
+| `test_asm.py` | Assembler |
+| `pe_host.py` | What a host does: load a program, start it, move bytes |
 
-Then run:
+All files except the lockstep test also run on the gate-level netlist. The `gds` workflow does this after layout. To
+do it locally, set `PDK_ROOT`, copy the netlist to `gate_level_netlist.v` and run `make -B GATES=yes`.
 
-```sh
-make -B GATES=yes
-```
-
-If you wish to save the waveform in VCD format instead of FST format, edit tb.v to use `$dumpfile("tb.vcd");` and then run:
-
-```sh
-make -B FST=
-```
-
-This will generate `tb.vcd` instead of `tb.fst`.
-
-## How to view the waveform file
-
-Using GTKWave
-
-```sh
-gtkwave tb.fst tb.gtkw
-```
-
-Using Surfer
-
-```sh
-surfer tb.fst
-```
+`make` writes the waveform to `tb.fst`. Open it with `gtkwave tb.fst tb.gtkw` or `surfer tb.fst`.
