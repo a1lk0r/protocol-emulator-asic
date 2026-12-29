@@ -19,6 +19,7 @@ Options are constants, set with `-D NAME=value` when assembling. Limits are for 
 | `uart_rx.pasm` | RX `ui3` | `BAUD`, `PARITY`, `STATUS` (1 reports errors with every byte) | 20 clocks per bit |
 | `spi_controller.pasm` | CS `uio0`, MOSI `uio1`, MISO `uio2`, SCK `uio3` | `MODE` (0-3), `LSB`, `HALF` (clocks per half SCK period) | `HALF` 3, so SCK = clk / 6 |
 | `i2c_controller.pasm` | SCL `uio2`, SDA `uio3`, both with pull-ups | `RATE` | tested at 100 kHz, 400 kHz and 1 MHz with a 50 MHz clock |
+| `swd_host.pasm` | SWCLK `uio4`, SWDIO `uio5` with a pull-up | `HALF` (clocks per half SWCLK period) | `HALF` 3, so SWCLK = clk / 6 |
 | `square.pasm` | `uio0` | `HALF` | 3 clocks per half period |
 
 For example, SPI mode 3 at 1 MHz from a 50 MHz clock:
@@ -28,6 +29,8 @@ python tools/peasm.py programs/spi_controller.pasm -D MODE=3 -D HALF=25 -o spi.h
 ```
 
 The I2C controller takes small commands (START, STOP, transfer a byte), so a host can build any transaction, including repeated start. It waits for targets that stretch the clock. It does not arbitrate between several controllers. The commands are listed at the top of the source file, and `test/test_i2c.py` shows a host using them.
+
+The SWD host (debug probe side for ARM chips) was written after the hardware, without changing it. The host sends one request byte per transaction; the engine handles the turnarounds, checks the ACK, computes parity and adds the idle clocks. Overrun detection is not supported. The commands are listed at the top of the source file, and `test/test_swd.py` shows a host connecting and accessing memory.
 
 ## Run the tests
 
