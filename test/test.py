@@ -298,6 +298,28 @@ async def test_fifo_limits(dut):
 
 
 @cocotb.test()
+async def test_fifo_read_while_filling(dut):
+    """The host reads on without checking the status, so many reads find the FIFO empty. Those give 0.
+    A byte that arrives during such a read must wait for the next one."""
+    host = await setup(dut)
+    # A byte every 131 cycles against 96 cycles per read: arrivals fall all over the read.
+    await run_asm(host, """
+        ldi r0, 1
+        li r1, 131
+        period r1
+        start
+        ldi r2, 24
+    x:  push.s r0
+        addi r0, 1
+        djnz r2, x
+        halt
+    """, mask=0)
+    got = await host.recv(40)
+    assert 0 in got, "no read found the FIFO empty"
+    assert [b for b in got if b] == list(range(1, 25))
+
+
+@cocotb.test()
 async def test_late_and_illegal(dut):
     host = await setup(dut)
     await run_asm(host, "ldi r0, 4\nperiod r0\nstart\ndelay r1, 20\nnop.s\nhalt")

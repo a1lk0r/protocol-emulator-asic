@@ -128,6 +128,9 @@ all engines at once.
 | 1 program | 0-127 | 16-bit instructions, high byte first; only while stopped |
 | 2 FIFO | - | bytes to and from the engine, 4 deep each way |
 
+Reading the FIFO while it is empty gives 0 and removes nothing. Only the status tells such a 0 from a
+real one. A byte that arrives during the read stays for the next read.
+
 To load a program: write 2 to register 0, write the program to space 1, write the pin mask, then
 write 1 to register 0. Clearing *run* stops the engine, clears its registers and releases its pins.
 

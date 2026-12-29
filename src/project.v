@@ -47,6 +47,7 @@ module tt_um_a1lk0r_protocol_emulator #(
   wire [7:0]  h_addr;
   wire [15:0] h_wdata;
   wire [8*ENGINES-1:0]  e_rdata;
+  wire [ENGINES-1:0]    e_rvalid;
   wire [16*ENGINES-1:0] e_out, e_oe;
   reg  [7:0]  h_rdata;
 
@@ -54,7 +55,8 @@ module tt_um_a1lk0r_protocol_emulator #(
       .clk(clk), .rst_n(rst_i),
       .sck(ui_in[0]), .mosi(ui_in[1]), .cs_n(ui_in[2]), .miso(miso),
       .space(h_space), .eng(h_eng), .addr(h_addr), .wdata(h_wdata),
-      .wr(h_wr), .rd_done(h_rd_done), .rd_low(h_rd_low), .rdata(h_rdata)
+      .wr(h_wr), .rd_done(h_rd_done), .rd_low(h_rd_low), .rdata(h_rdata),
+      .rvalid(|e_rvalid)
   );
 
   integer k;
@@ -159,6 +161,7 @@ module tt_um_a1lk0r_protocol_emulator #(
         endcase
       end
       assign e_rdata[8*g +: 8] = sel ? rd : 8'd0;
+      assign e_rvalid[g]       = sel & tx_valid;
     end
   endgenerate
 

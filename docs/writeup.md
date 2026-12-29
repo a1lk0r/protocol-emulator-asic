@@ -14,7 +14,7 @@ change**.
 | Protocols running in simulation | UART (TX, RX), SPI controller (modes 0-3), I2C controller (100 kHz to 1 MHz), SWD host |
 | Size | 46.7 % of the 8x4 tile core area, two engines |
 | Timing after layout | meets 50 MHz with 5.7 ns to spare in the slow corner (1.08 V, 125 °C) |
-| Tests | 33 simulation tests with one and with two engines, 32 assembler tests |
+| Tests | 34 simulation tests with one and with two engines, 32 assembler tests |
 
 Nothing here has been tried on silicon or with real devices yet.
 
@@ -96,13 +96,17 @@ passed every older test. Only the new test that runs two protocols at once caugh
 netlist after layout. This is a functional simulation without wire delays; timing is covered by
 static timing analysis.
 
-### Bugs this found
+### Bugs found
 
 | Bug | Found by |
 |---|---|
 | Clearing the *late* flag in the same cycle as a new missed deadline lost the new one (RTL) | random programs, on the second and third seed |
 | The SWD program paused the clock before its 8 idle cycles while waiting for the host (two places) | the rule check in the SWD peer |
 | A delay of 257 cycles came out as 256 (assembler) | assembler tests |
+| A byte was lost if it arrived while the host was reading an empty FIFO (RTL) | reading the code |
+
+The last one passed every test, because our test host always checked the status before it read. There is now
+a test in which the host does not check; it fails on the old RTL.
 
 ### What is not covered
 
@@ -124,6 +128,9 @@ The design uses the Tiny Tapeout flow for IHP CMOS5L with flip-flop instruction 
 | Routing DRC, LVS and antenna errors | 0 | 0 | 0 |
 | Tiny Tapeout precheck | pass | pass | pass |
 | Gate-level tests | pass | pass | pass, SWD included |
+
+The two-engine figures are from the build before the lost-byte fix, which added one flip-flop and a few
+gates to the host port. The final build will replace them.
 
 The first version barely met timing. Its slowest path decided whether the current instruction had to
 stall, used that to pick the next address, and then drove that address across a 128-word memory, all in one

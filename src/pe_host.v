@@ -19,9 +19,10 @@ module pe_host (
     output reg  [7:0]  addr,
     output reg  [15:0] wdata,     // registers and FIFO use the low byte
     output reg         wr,        // one cycle, wdata/addr valid
-    output reg         rd_done,   // one cycle, a data byte was read by the host
+    output reg         rd_done,   // one cycle, the host has read a byte that was valid
     output reg         rd_low,    // reading the low half of a 16-bit word
-    input  wire [7:0]  rdata
+    input  wire [7:0]  rdata,
+    input  wire        rvalid     // the FIFO being read has a byte
 );
   localparam SP_IMEM = 3'd1;
 
@@ -43,6 +44,7 @@ module pe_host (
   reg [6:0] sh_in;
   reg [7:0] sh_out;
   reg       is_wr, hi_done, bump;
+  reg       rd_ok;            // sh_out was loaded with a valid byte
   reg [2:0] load;             // delay line: gives a synchronous memory time to answer
   wire [7:0] byte_in = {sh_in, mosi_q[1]};
   wire       byte_end = rise & (cnt == 3'd7);
@@ -52,6 +54,7 @@ module pe_host (
     if (!rst_n) begin
       state <= 2'd0; cnt <= 3'd0; sh_in <= 7'd0; sh_out <= 8'd0; miso <= 1'b0;
       is_wr <= 1'b0; hi_done <= 1'b0; bump <= 1'b0; load <= 3'd0;
+      rd_ok <= 1'b0;
       space <= 3'd0; eng <= 4'd0; addr <= 8'd0; wdata <= 16'd0;
       wr <= 1'b0; rd_done <= 1'b0; rd_low <= 1'b0;
     end else begin
@@ -60,7 +63,10 @@ module pe_host (
       bump    <= 1'b0;
       load    <= {load[1:0], 1'b0};
       if (bump) addr <= addr + 8'd1;
-      if (load[1]) sh_out <= rdata;
+      if (load[1]) begin
+        sh_out <= rdata;
+        rd_ok  <= rvalid;
+      end
 
       if (cs_q[1]) begin
         state <= 2'd0; cnt <= 3'd0; hi_done <= 1'b0; rd_low <= 1'b0;
@@ -94,7 +100,7 @@ module pe_host (
                   bump <= 1'b1;     // address advances after the write
                 end
               end else begin
-                rd_done <= 1'b1;
+                rd_done <= rd_ok;   // a byte that came too late for this read stays
                 load[0] <= 1'b1;
                 rd_low  <= imem & ~rd_low;
                 if (!imem | rd_low) addr <= addr + 8'd1;
