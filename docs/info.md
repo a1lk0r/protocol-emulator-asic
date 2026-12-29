@@ -6,7 +6,7 @@ Every instruction takes one clock cycle, and any instruction can be told to exec
 
 The architecture, instruction set, assembler and host port are described in [isa.md](https://github.com/a1lk0r/protocol-emulator-asic/blob/main/docs/isa.md).
 
-**Status:** UART transmit and receive and an SPI controller (modes 0-3) work in simulation. I2C is next.
+**Status:** UART transmit and receive, an SPI controller (modes 0-3) and an I2C controller (100 kHz to 1 MHz) work in simulation.
 
 ## How to test
 
@@ -21,4 +21,4 @@ The README lists the other programs and their pins.
 
 ## External hardware
 
-An SPI host, such as the RP2350 on the demo board.
+An SPI host, such as the RP2350 on the demo board. I2C needs pull-up resistors to 3.3 V on `uio[2]` and `uio[3]`.

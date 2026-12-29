@@ -46,7 +46,7 @@ VERILOG_SOURCES += $(PWD)/tb.v
 TOPLEVEL = tb
 
 # List test modules to run, separated by commas and without the .py suffix:
-COCOTB_TEST_MODULES ?= test,test_uart,test_spi
+COCOTB_TEST_MODULES ?= test,test_uart,test_spi,test_i2c
 # The lockstep test looks inside the engine, which a netlist does not allow
 ifneq ($(GATES),yes)
 COCOTB_TEST_MODULES := $(COCOTB_TEST_MODULES),test_lockstep

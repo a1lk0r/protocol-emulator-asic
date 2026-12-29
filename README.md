@@ -18,6 +18,7 @@ Options are constants, set with `-D NAME=value` when assembling. Limits are for 
 | `uart_tx.pasm` | TX `uio0` | `BAUD`, `PARITY` (0 none, 1 odd, 2 even) | 3 clocks per bit |
 | `uart_rx.pasm` | RX `ui3` | `BAUD`, `PARITY`, `STATUS` (1 reports errors with every byte) | 20 clocks per bit |
 | `spi_controller.pasm` | CS `uio0`, MOSI `uio1`, MISO `uio2`, SCK `uio3` | `MODE` (0-3), `LSB`, `HALF` (clocks per half SCK period) | `HALF` 3, so SCK = clk / 6 |
+| `i2c_controller.pasm` | SCL `uio2`, SDA `uio3`, both with pull-ups | `RATE` | tested at 100 kHz, 400 kHz and 1 MHz with a 50 MHz clock |
 | `square.pasm` | `uio0` | `HALF` | 3 clocks per half period |
 
 For example, SPI mode 3 at 1 MHz from a 50 MHz clock:
@@ -25,6 +26,8 @@ For example, SPI mode 3 at 1 MHz from a 50 MHz clock:
 ```sh
 python tools/peasm.py programs/spi_controller.pasm -D MODE=3 -D HALF=25 -o spi.hex
 ```
+
+The I2C controller takes small commands (START, STOP, transfer a byte), so a host can build any transaction, including repeated start. It waits for targets that stretch the clock. It does not arbitrate between several controllers. The commands are listed at the top of the source file, and `test/test_i2c.py` shows a host using them.
 
 ## Run the tests
 
