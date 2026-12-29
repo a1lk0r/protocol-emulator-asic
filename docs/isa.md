@@ -88,6 +88,8 @@ Details:
 - **`od`** is open drain: 0 drives the pin low, 1 releases it. **`diff`** also drives the
   neighbouring pin (number XOR 1) with the opposite value in the same cycle.
 - **`tmo`** gives up at the next tick. `wait` and `edge` set F to 1 on a timeout and 0 otherwise.
+  A tick remembered from earlier counts: unless the condition already holds, the wait then gives up at
+  once, without setting *late*. Run `phase` or `start` first to get the full time.
 - **`nb`** never stalls; F tells whether a byte moved.
 - With `.s`, stalling instructions first wait for the tick and then for their own condition.
 
