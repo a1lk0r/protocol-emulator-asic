@@ -27,9 +27,9 @@ jobs:
         run: |
           cd test
           pytest test_asm.py
-          # Two engines first; the default build runs last and leaves its results for the summary
+          # One engine first; the default build (two) runs last and leaves its results for the summary
           make clean
-          make ENGINES=2
+          make ENGINES=1
           python -m cocotb_tools.check_results results.xml
           make clean
           make

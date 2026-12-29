@@ -10,10 +10,11 @@ import random
 import cocotb
 from cocotb.triggers import ClockCycles, FallingEdge
 
+import pe_host as h
 from pe_host import program
 from test import NS, results, setup
 from test_spi import check_spi
-from test_uart import peer_receive
+from test_uart import peer_receive, peer_send, start_rx
 
 SCL, SDA = 2, 3
 MASK = 1 << SCL | 1 << SDA
@@ -278,3 +279,32 @@ async def test_three_protocols(dut):
     await exercise(dut, host, rng, 1_000_000, n=1)
     await check_spi(dut, host, rng, 1, 0, 4, sizes=(2,))
     await exercise(dut, host, rng, 400_000, n=1)
+
+
+@cocotb.test()
+async def test_two_protocols_at_once(dut):
+    """Engine 0 talks I2C while engine 1 receives UART bytes, and neither disturbs the other."""
+    rng = random.Random(34)
+    host = await setup(dut)
+    if (await host.read(h.REG, h.ID))[0] & 15 < 2:
+        dut._log.info("built with one engine, nothing to check")
+        return
+    baud = 57_600
+    await start_rx(dut, host, baud, status=0, eng=1)
+    sent = [rng.getrandbits(8) for _ in range(4)]
+
+    async def uart_peer():
+        for byte in sent:
+            await peer_send(host, byte, baud)
+
+    bus, t = await begin(dut, host, 400_000, rise=5, delay=10)
+    uart = cocotb.start_soon(uart_peer())
+    data = [rng.getrandbits(8) for _ in range(3)]
+    assert all(await bus.write_mem(0x50, 0x20, data))
+    assert not uart.done(), "both protocols must overlap for this test to mean anything"
+    assert await bus.read_mem(0x50, 0x20, 3) == data
+    await uart
+    await ClockCycles(dut.clk, 300)
+    assert await results(host, 4, eng=1) == sent
+    await settle(dut, 400_000)
+    t.finish()

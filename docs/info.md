@@ -1,6 +1,6 @@
 ## How it works
 
-A small processor built to read pins, drive pins and keep time. Serial protocols are programs that a host loads over SPI, so new protocols can be added after the chip is made.
+Two small processors built to read pins, drive pins and keep time. Serial protocols are programs that a host loads over SPI, so new protocols can be added after the chip is made. Each engine runs its own program, so two protocols can run at once.
 
 Every instruction takes one clock cycle, and any instruction can be told to execute on the next tick of a hardware timer. Programs therefore state when a pin changes instead of counting instructions.
 

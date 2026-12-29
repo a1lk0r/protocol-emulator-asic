@@ -35,8 +35,8 @@ Needs Icarus Verilog and `pip install -r test/requirements.txt`.
 
 ```sh
 pytest test/test_asm.py          # assembler
-cd test && make -B               # chip, one engine
-make -B ENGINES=2                # chip, two engines
+cd test && make -B               # chip as built, two engines
+make -B ENGINES=1                # chip with one engine
 make -B LOCKSTEP_SEED=2          # other random programs for the reference model comparison
 ```
 

@@ -1,6 +1,7 @@
 # Architecture and instruction set
 
-The chip holds one or more identical **engines** behind one SPI host port. An engine is a small
+The chip holds two identical **engines** behind one SPI host port. They run independent programs,
+so it can speak two protocols at once. The number is a parameter of the RTL (`ENGINES`). An engine is a small
 processor whose instructions read pins, drive pins and keep time. A protocol is a program; nothing
 in the hardware is specific to UART, SPI or I2C.
 

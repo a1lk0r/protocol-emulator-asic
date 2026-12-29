@@ -7,7 +7,7 @@
 `default_nettype none
 
 module tt_um_a1lk0r_protocol_emulator #(
-    parameter ENGINES = 1,        // 1 to 8
+    parameter ENGINES = 2,        // 1 to 8
     parameter AW      = 7         // log2 of instructions per engine, at most 8
 ) (
     input  wire [7:0] ui_in,    // Dedicated inputs

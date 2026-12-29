@@ -8,7 +8,7 @@ TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(PWD)/../src
 PROJECT_SOURCES = project.v pe_engine.v pe_mem.v pe_host.v
 # Number of engines to simulate (RTL only)
-ENGINES ?= 1
+ENGINES ?= 2
 
 ifneq ($(GATES),yes)
 
