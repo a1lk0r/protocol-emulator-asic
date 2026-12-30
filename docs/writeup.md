@@ -12,8 +12,8 @@ change**.
 | | |
 |---|---|
 | Protocols running in simulation | UART (TX, RX), SPI controller (modes 0-3), I2C controller (100 kHz to 1 MHz), SWD host |
-| Size | 46.7 % of the 8x4 tile core area, two engines |
-| Timing after layout | meets 50 MHz with 5.7 ns to spare in the slow corner (1.08 V, 125 °C) |
+| Size | 46.8 % of the 8x4 tile core area, two engines |
+| Timing after layout | meets 50 MHz with 6.3 ns to spare in the slow corner (1.08 V, 125 °C) |
 | Tests | 34 simulation tests with one and with two engines, 32 assembler tests |
 
 Nothing here has been tried on silicon or with real devices yet.
@@ -121,16 +121,22 @@ The design uses the Tiny Tapeout flow for IHP CMOS5L with flip-flop instruction 
 
 | After layout, 50 MHz | One engine, first version | One engine, faster fetch | Two engines |
 |---|---|---|---|
-| Core area used | 24.1 % | 24.0 % | 46.7 % |
-| Setup slack, slow corner | 0.70 ns | 7.03 ns | 5.73 ns |
-| Setup slack, typical corner | 7.91 ns | 11.84 ns | 10.93 ns |
+| Core area used | 24.1 % | 24.0 % | 46.8 % |
+| Setup slack, slow corner | 0.70 ns | 7.03 ns | 6.30 ns |
+| Setup slack, typical corner | 7.91 ns | 11.84 ns | 11.35 ns |
 | Hold slack, worst corner | 0.09 ns | 0.09 ns | 0.10 ns |
 | Routing DRC, LVS and antenna errors | 0 | 0 | 0 |
+| Slew / capacitance / fanout warnings | 0 / 17 / 29 | 4 / 5 / 7 | 39 / 21 / 23 |
 | Tiny Tapeout precheck | pass | pass | pass |
 | Gate-level tests | pass | pass | pass, SWD included |
 
-The two-engine figures are from the build before the lost-byte fix, which added one flip-flop and a few
-gates to the host port. The final build will replace them.
+The two-engine figures are from the build of commit `4ee0989`, the last change to the hardware.
+
+The flow reports the slew, capacitance and fanout limits as warnings, and we left them in. The slew
+warnings are 39 pins on two nets, at most 3 % over the limit. The worst capacitance is 34 % over. Of
+the 21 nets over the capacitance limit, 16 carry write data from the host port to the instruction memory
+and 5 are address lines inside it. The slack in the table already includes these loads. The counts change
+with placement: the previous two-engine build, one flip-flop smaller, had no slew or capacitance warnings.
 
 The first version barely met timing. Its slowest path decided whether the current instruction had to
 stall, used that to pick the next address, and then drove that address across a 128-word memory, all in one
